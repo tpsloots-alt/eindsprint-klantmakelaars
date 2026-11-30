@@ -12,8 +12,8 @@
 <meta property="og:url" content="https://klantmakelaars.benable.nl/">
 <meta property="og:title" content="Haal jij 31 december?">
 <meta property="og:description" content="14 beslissingen van 1 december tot oudjaar. Een spel voor sales en klantcontact.">
-<meta name="image" property="og:image" content="https://klantmakelaars.benable.nl/og.png">
-<meta property="og:image:secure_url" content="https://klantmakelaars.benable.nl/og.png">
+<meta name="image" property="og:image" content="https://klantmakelaars.benable.nl/og.png?v=2">
+<meta property="og:image:secure_url" content="https://klantmakelaars.benable.nl/og.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -60,7 +60,7 @@ p{margin:0 0 10px}.muted{color:var(--muted)}
 .quip{background:var(--asoft);border:1px solid var(--accent);border-radius:10px;padding:12px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.chips span{border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px}.chips .up{background:var(--gsoft)}.chips .down{background:var(--bsoft)}
 .end{padding-top:12px;text-align:center}.cert{display:block;width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--border);background:var(--surface)}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.actions .btn{margin:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.actions .btn{margin:0}.naam{display:block;margin:10px 0 2px;text-align:left;font-size:14px;color:var(--primary);font-weight:600}.naam input{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;font:400 16px var(--b);border:1px solid var(--border);border-radius:10px;background:var(--surface);color:#16283C}
 .msg{font-size:14px;margin:4px 0}.link{display:inline-block;padding:10px;color:var(--primary);font-weight:600}
 textarea{width:100%;height:96px;font:13px var(--b)}
 footer{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}body.playing footer{display:none}
@@ -235,6 +235,8 @@ function totalScore(g){if(g.dead>=0)return g.r*25;const avg=g.m.reduce((a,b)=>a+
 // afstelling spelbalans
 ;[...CARDS,...EVENTS].forEach(c=>c.o.forEach(o=>o.e=o.e.map((v,i)=>Math.round(v*(v<0?[1.2,1.2,1.2,1]:[.95,.95,.95,.75])[i]))));
 
+;[...CARDS,...EVENTS].forEach(c=>c.o.forEach(o=>{if(o.e[3]<0)o.e[3]=Math.round(o.e[3]*.85)}));
+
 // eigen illustraties
 const W='fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"',O="#F0773A",P="#1b3099",L="#EAEDFA";
 const r_=(x,y,w,h,f,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`,c_=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,p_=(d,s="#fff",f="none",w=4)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,t_=(x,y,s,txt,f=P)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Archivo,Arial" font-weight="800" font-size="${s}" fill="${f}">${txt}</text>`;
@@ -334,7 +336,7 @@ function verdict(){if(g.dead>=0){const[t,d]=DEAD[g.dead];return{t,d,j:"Volgend j
 // ===== certificaat 1080×1080 =====
 function wrap(x,text,cx,y,max,lh){let line="";for(const w of text.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width>max&&line){x.fillText(line,cx,y);y+=lh;line=w}else line=t}x.fillText(line,cx,y);return y+lh}
 const img=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
-async function certificate(res){
+async function certificate(res,naam=""){
  try{await Promise.all(["800 40px Archivo","400 30px Plex","600 30px Plex"].map(f=>document.fonts.load(f)))}catch(e){}
  const cv=document.createElement("canvas");cv.width=cv.height=1080;const x=cv.getContext("2d"),H="Archivo, Arial, sans-serif",B="Plex, Arial, sans-serif";
  const box=(a,b,w,h,r,f,s,lw)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||2;x.stroke()}};
@@ -348,7 +350,9 @@ async function certificate(res){
  text("Overleef de Eindsprint",540,222,"800 30px "+H,"#4A5B6E");
  const f=await img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(face(res.alive?1:-1,g.m[3]<=30)));
  x.beginPath();x.arc(190,346,108,0,7);x.fillStyle="#EAEDFA";x.fill();if(f)x.drawImage(f,85,242,210,210);
- text("Salestype",340,278,"400 28px "+B,"#4A5B6E","left");
+ if(naam){let n=37;const tail=" · salestype",fits=()=>{x.font=`600 ${n}px ${B}`;const a=x.measureText(naam).width;x.font="400 28px "+B;return a+x.measureText(tail).width<=650};while(!fits()&&n>22)n--;
+  text(naam,340,278,`600 ${n}px ${B}`,"#1b3099","left");const a=x.measureText(naam).width;text(tail,340+a,278,"400 28px "+B,"#4A5B6E","left")}
+ else text("Salestype",340,278,"400 28px "+B,"#4A5B6E","left");
  let size=62;do{x.font=`800 ${size--}px ${H}`}while(x.measureText(res.t).width>650&&size>34);text(res.t,340,338,x.font,"#C74612","left");
  x.font="400 30px "+B;x.fillStyle="#16283C";wrap(x,res.d,340,386,640,42);
  x.save();x.translate(540,502);x.rotate(-.06);const col=res.alive?"#1F7A4D":"#B42318",label=res.alive?"GEHAALD":"GESTRAND";box(-180,-42,360,84,10,"#fff",col,7);text(label,0,19,"800 54px "+H,col);x.restore();
@@ -367,7 +371,7 @@ async function finish(){const alive=g.dead<0,v=verdict(),score=totalScore(g),res
  const wrapEl=el("div",null,"end enter"),h=el("h1",(alive?"Gehaald! ":"Gestrand. ")+v.t);h.tabIndex=-1;
  const pic=el("img");pic.className="cert";pic.alt=`Certificaat Overleef de Eindsprint. ${alive?"Gehaald":"Gestrand"}. ${v.t}. Totaalscore ${score} van 1000. ${N.map((n,i)=>n+" "+g.m[i]).join(", ")}. ${v.j}`;
  const meta=el("p",(score>best&&best?`Nieuw record: ${score} punten (was ${best}).`:`${score} punten. Record: ${Math.max(score,best)}.`)+(isNew?" Nieuwe uitslag ontdekt!":"")+` ${found.size}/${ALLTYPES.length} verzameld.`,"record");
- const tip=el("p",alive?(score<700?"Kun jij boven de 700 komen?":"Topscore. Nu je collega’s nog."):`Je strandde na ${g.r} van ${ROUNDS} beslissingen. ${["Houd je pipeline eerlijk en gevuld.","Beloof wat je kunt waarmaken.","Je team heeft eerder lucht nodig.","Slaap is ook een proces."][g.dead]}`,"muted");
+ const tip=el("p",alive?(score<650?"Kun jij boven de 650 komen?":"Topscore. Nu je collega’s nog."):`Je strandde na ${g.r} van ${ROUNDS} beslissingen. ${["Houd je pipeline eerlijk en gevuld.","Beloof wat je kunt waarmaken.","Je team heeft eerder lucht nodig.","Slaap is ook een proces."][g.dead]}`,"muted");
  const msg=el("p",null,"msg");msg.setAttribute("role","status");const extra=el("div");
  const url=gameUrl(),text=`Overleef de Eindsprint: ${alive?"GEHAALD":"GESTRAND"}. Mijn salestype: ${v.t} (${score}/1000).\n${N.map((n,i)=>n+" "+g.m[i]).join(" · ")}\nHaal jij 31 december?${url?"\n"+url:""}`;
  let file=null,blob=null;
@@ -383,9 +387,16 @@ async function finish(){const alive=g.dead<0,v=verdict(),score=totalScore(g),res
   if(url&&!extra.querySelector("a")){const a=el("a","Open LinkedIn om te delen","link");a.href="https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url);a.target="_blank";a.rel="noopener";extra.append(a)}},"main");
  dl.disabled=share.disabled=true;
  const row=el("div",null,"actions");row.append(share,dl,button("Kopieer resultaat",copy),button("Speel opnieuw",start));
- wrapEl.append(h,meta,tip,pic,row,msg,extra);screen(wrapEl);h.focus({preventScroll:true});
+ const field=el("label",null,"naam"),inp=el("input");inp.type="text";inp.maxLength=28;inp.autocomplete="given-name";inp.enterKeyHint="done";inp.placeholder="Bijvoorbeeld: Sam";inp.value=String(store.get("eind-naam","")).slice(0,28);
+ field.append(el("span","Je naam op het certificaat (optioneel)"),inp);
+ const altBase=pic.alt;let ver=0,timer=0;
+ const draw=async()=>{const mine=++ver,naam=inp.value.trim().replace(/\s+/g," ");let out={};try{out=await certificate(res,naam)}catch(e){console.warn(e)}if(mine!==ver)return;
+  if(out.url){pic.src=out.url;pic.alt=(naam?naam+". ":"")+altBase}blob=out.blob;file=null;if(blob){dl.disabled=false;try{file=new File([blob],"overleef-de-eindsprint.png",{type:"image/png"})}catch(e){}}share.disabled=false;pic.dataset.naam=naam};
+ inp.addEventListener("input",()=>{store.set("eind-naam",inp.value.trim());dl.disabled=share.disabled=true;ver++;clearTimeout(timer);timer=setTimeout(draw,250)});
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur()});
+ wrapEl.append(h,meta,tip,pic,field,row,msg,extra);screen(wrapEl);h.focus({preventScroll:true});
  if(alive)confetti();
- let out={};try{out=await certificate(res)}catch(e){console.warn(e)}if(out.url)pic.src=out.url;blob=out.blob;if(blob){dl.disabled=false;try{file=new File([blob],"overleef-de-eindsprint.png",{type:"image/png"})}catch(e){}}share.disabled=false}
+ await draw()}
 function confetti(){["#C74612","#1b3099","#2A9D8F","#D08A1D"].forEach(c=>{for(let i=0;i<12;i++){const e=el("i",null,"confetti");e.style.cssText=`left:${Math.random()*98}vw;background:${c};animation-delay:${Math.random()*.8}s`;document.body.append(e);setTimeout(()=>e.remove(),3600)}})}
 intro();
 </script>
